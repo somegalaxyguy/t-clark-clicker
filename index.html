@@ -1099,6 +1099,7 @@ img {
       </div>
 
       <div class="utility">
+        <button type="button" class="utility-button" id="leaderboardButton">Leaderboard</button>
         <button type="button" class="utility-button" id="saveButton">Save</button>
         <button type="button" class="utility-button" id="exportButton">Export</button>
         <button type="button" class="utility-button utility-danger" id="resetButton">Reset</button>
@@ -1430,6 +1431,7 @@ img {
       minusPoints: 0,
       rebirths: 0,
       totalClicks: 0,
+      earned: 0,
       buildings: Object.fromEntries(BUILDINGS.map((building) => [building.id, 0])),
       upgrades: Object.fromEntries(UPGRADES.map((upgrade) => [upgrade.id, false]))
     };
@@ -1450,6 +1452,8 @@ img {
     normalized.minusPoints = Math.max(0, finiteNumber(raw.minusPoints, 0));
     normalized.rebirths = Math.max(0, Math.floor(finiteNumber(raw.rebirths, 0)));
     normalized.totalClicks = Math.max(0, Math.floor(finiteNumber(raw.totalClicks, 0)));
+    // Lifetime TCoins earned, for the leaderboard. Older saves start from their current coins.
+    normalized.earned = Math.max(normalized.tclarks, finiteNumber(raw.earned, 0));
 
     if (raw.buildings && typeof raw.buildings === 'object') {
       for (const building of BUILDINGS) {
@@ -1727,6 +1731,7 @@ img {
 
   function handleClick(event) {
     state.tclarks += 1;
+    state.earned += 1;
     state.totalClicks += 1;
     spawnClickPop(event);
     render();
@@ -1855,7 +1860,9 @@ img {
     const elapsed = Math.min(Math.max((now - lastTick) / 1000, 0), 5);
     lastTick = now;
 
-    state.tclarks += getTotalProduction() * elapsed;
+    const gained = getTotalProduction() * elapsed;
+    state.tclarks += gained;
+    state.earned += gained;
     const previousMinusWhole = Math.floor(state.minusPoints);
     state.minusPoints += getMinusPerSecond() * elapsed;
     if (Math.floor(state.minusPoints) > previousMinusWhole) {
@@ -2142,5 +2149,6 @@ img {
 })();
 
 </script>
+<script src="leaderboard.js"></script>
 <script src="fullscreen-helper.js"></script></body>
 </html>
